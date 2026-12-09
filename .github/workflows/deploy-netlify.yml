@@ -17,5 +17,10 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
-          curl -sS -X POST             -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN"             -H "Content-Type: application/zip"             --data-binary @site.zip             "https://api.netlify.com/api/v1/sites/30ada182-8f89-4e34-995f-edafb18cd438/deploys?production=true"             -o deploy.json
-          python3 -c "import json;d=json.load(open('deploy.json'));print('deploy:',d.get('id'),d.get('state'))"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            -H "Content-Type: application/zip" \
+            --data-binary @site.zip \
+            "https://api.netlify.com/api/v1/sites/30ada182-8f89-4e34-995f-edafb18cd438/deploys?production=true" \
+            -o deploy.json
+          python3 -c "import json,sys;d=json.load(open('deploy.json'));print('deploy:',d.get('id'),d.get('state'));sys.exit(0 if d.get('id') and d.get('state') in ('uploaded','building','ready') else 1)"
